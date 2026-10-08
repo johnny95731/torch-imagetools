@@ -3,15 +3,19 @@
 __all__ = [
     'color_attenuation_dehaze',
     'dark_channel_dehaze',
-    'estimate_noise_from_wavelet',
-    'estimate_noise_from_wavelet_2',
+    'denoise_tv_bregman',
+    'denoise_wavelet_bayesian',
+    'denoise_wavelet_visu',
+    'noise_level_mad',
 ]
 
 from .dehaze import (
     color_attenuation_dehaze,
     dark_channel_dehaze,
 )
-from .wavelet_based import (
-    estimate_noise_from_wavelet,
-    estimate_noise_from_wavelet_2,
+from .denoise import (
+    denoise_tv_bregman,
+    denoise_wavelet_bayesian,
+    denoise_wavelet_visu,
+    noise_level_mad,
 )

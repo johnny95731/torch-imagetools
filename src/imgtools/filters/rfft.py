@@ -14,7 +14,7 @@ __all__ = [
 from typing import Literal
 import torch
 
-from imgtools.core.math import _check_ksize
+from imgtools.core import math
 
 
 def get_gaussian_lowpass(
@@ -66,7 +66,7 @@ def get_gaussian_lowpass(
     if isinstance(img_size, torch.Tensor):
         _ksize = img_size.shape[-2:]
     else:
-        _ksize = _check_ksize(img_size, True)
+        _ksize = math._check_ksize(img_size, True)
     _ksize = _ksize[0], 2 * _ksize[1] - 2
     if isinstance(sigma, (int, float)):
         sigma = float(sigma)
@@ -207,7 +207,7 @@ def get_butterworth_lowpass(
     if isinstance(img_size, torch.Tensor):
         _ksize = img_size.shape[-2:]
     else:
-        _ksize = _check_ksize(img_size, True)
+        _ksize = math._check_ksize(img_size, True)
     _ksize = _ksize[0], 2 * _ksize[1] - 2
     if not isinstance(cutoff, (int, float)):
         raise TypeError(f'Invalid type of `cutoff`: {type(cutoff)}')
@@ -335,7 +335,7 @@ def get_freq_laplacian(
     if isinstance(img_size, torch.Tensor):
         _ksize = img_size.shape[-2:]
     else:
-        _ksize = _check_ksize(img_size, True)
+        _ksize = math._check_ksize(img_size, True)
     _ksize = _ksize[0], 2 * _ksize[1] - 2
 
     freq_y = torch.fft.fftfreq(

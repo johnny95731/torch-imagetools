@@ -19,9 +19,9 @@ from typing import Literal, overload
 
 import torch
 
-from ..filters.blur import box_blur
-from ..filters.rfft import get_gaussian_lowpass
-from ..utils.helpers import (
+from imgtools.filters.blur import box_blur
+from imgtools.filters.rfft import get_gaussian_lowpass
+from imgtools.utils.helpers import (
     __default_dtype,
     align_device_type,
     check_valid_image_ndim,
@@ -132,8 +132,8 @@ def histogram(
     hist : torch.Tensor
         The histogram or density. Shape `(*, bins)`.
     img_idx : torch.Tensor
-        The index of histogram for each pixel. The `img_idx` is returned only
-        if `ret_index` is true.
+        The index of histogram for each pixel. Shape `(*, H * W)`.
+        The `img_idx` is returned only if `ret_index` is true.
 
     Examples
     --------
@@ -772,3 +772,50 @@ def covar_matrix(img: torch.Tensor) -> torch.Tensor:
     covmat = torch.matmul(flatted, flatted.movedim(-1, -2)).div_(n - 1)
     covmat = covmat - (n / (n - 1)) * mean * mean.movedim(-1, -2)
     return covmat
+
+
+@overload
+def median_absolute_deviation(
+    img: torch.Tensor,
+    ret_index: Literal[False] = False,
+) -> torch.Tensor: ...
+@overload
+def median_absolute_deviation(
+    img: torch.Tensor,
+    ret_index: Literal[True] = True,
+) -> tuple[torch.Tensor, torch.Tensor]: ...
+def median_absolute_deviation(
+    img: torch.Tensor,
+    ret_index: bool = False,
+) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+    """Computes the median absolute deviation (MAD) of each channel and
+    each image over last two axes.
+
+    :math:`MAD = median(|hh - median(hh)|) / 0.6745`.
+
+    Parameters
+    ----------
+    img : torch.Tensor
+        Image with shape `(*, H, W)`.
+    ret_index : bool, default=False
+        Returns both MAD and indices.
+
+    Returns
+    -------
+    mad : torch.Tensor
+        The median absolute deviation. Shape `(*, 1, 1)`.
+    img_idx : torch.Tensor
+        The index of image that `|hh - median(hh)|[img_idx]` is the MAD.
+        Shape `(*, 1)`. The `img_idx` is returned only if `ret_index` is true.
+    """
+    check_valid_image_ndim(img, min_dim=2)
+    flatted = img.flatten(-2)
+    median = torch.median(flatted, dim=-1, keepdim=True)
+    mad = torch.median(
+        (flatted - median.values).abs_(), dim=-1, keepdim=True, out=median
+    )
+    res = mad.values.unsqueeze_(-1)
+    if ret_index:
+        index = mad.indices
+        return res, index
+    return res

@@ -4,18 +4,21 @@ __all__ = [
     'filter2d',
     'deg_to_rad',
     'rad_to_deg',
+    'shrink_hard',
+    'shrink_soft',
 ]
 
 from math import ceil, floor
 
 import torch
-from torch.nn.functional import conv2d, pad
+from torch.nn import functional as F
 
-from ..utils.helpers import (
+from imgtools import filters
+from imgtools.utils.helpers import (
+    __default_dtype,
     _to_channel_coeff,
     align_device_type,
     check_valid_image_ndim,
-    __default_dtype,
 )
 
 
@@ -163,14 +166,14 @@ def filter2d(
         padding = (padding[0], padding[0], padding[1], padding[1])
     #
     if padding is None:
-        res = conv2d(img, weight=kernel, groups=num_ch)
+        res = F.conv2d(img, weight=kernel, groups=num_ch)
     elif mode == 'constant' and (
         padding[0] == padding[1] and padding[2] == padding[3]
     ):
-        res = conv2d(img, weight=kernel, padding=padding[::2], groups=num_ch)
+        res = F.conv2d(img, weight=kernel, padding=padding[::2], groups=num_ch)
     else:
-        img = pad(img, padding, mode)
-        res = conv2d(img, weight=kernel, groups=num_ch)
+        img = F.pad(img, padding, mode)
+        res = F.conv2d(img, weight=kernel, groups=num_ch)
     if is_single_image:
         res = res.squeeze_(0)
     return res
@@ -229,4 +232,101 @@ def rescale_range(
     k = (tar_maxi - tar_mini).div_(src_maxi - src_mini)
     b = tar_mini - src_mini * k
     res = (img * k).add_(b).clip_(tar_mini, tar_maxi)
+    return res
+
+
+def shrink_hard(
+    img: torch.Tensor,
+    thresh: float | torch.Tensor,
+) -> torch.Tensor:
+    """Performs hard shrinkage, `out = where(abs(img) > thresh, img, 0)`.
+
+    Parameters
+    ----------
+    img : torch.Tensor
+        An image.
+    thresh : float | torch.Tensor
+        The threshold.
+
+    Returns
+    -------
+    torch.Tensor
+        Shrank image.
+    """
+    if isinstance(thresh, (int, float)):
+        res = F.hardshrink(img, thresh)
+    elif isinstance(thresh, torch.Tensor):
+        thresh = align_device_type(thresh, img)
+        res = torch.where(img.abs() > thresh, img, 0)
+    else:
+        raise TypeError(
+            f'`thresh` must be a Tensor or number, but got {type(thresh)}'
+        )
+    return res
+
+
+def shrink_soft(
+    img: torch.Tensor, thresh: float | torch.Tensor
+) -> torch.Tensor:
+    """Performs soft shrinkage, `out = sign(img) * max(0, abs(img) - thresh)`.
+
+    Parameters
+    ----------
+    img : torch.Tensor
+        An image.
+    thresh : float | torch.Tensor
+        The threshold.
+
+    Returns
+    -------
+    torch.Tensor
+        Shrank image.
+    """
+    if isinstance(thresh, (int, float)):
+        res = F.softshrink(img, thresh)
+    elif isinstance(thresh, torch.Tensor):
+        thresh = align_device_type(thresh, img)
+        sign = img.sign()
+        res = img.abs().sub(thresh).relu_().mul(sign)
+    else:
+        raise TypeError(
+            f'`thresh` must be a Tensor or number, but got {type(thresh)}'
+        )
+    return res
+
+
+def shrink_neigh(
+    img: torch.Tensor,
+    thresh: float | torch.Tensor,
+    k: int = 3,
+) -> torch.Tensor:
+    """Performs neigh shrinkage, `out = sign(img) * max(0, abs(img) - thresh)`.
+
+    Parameters
+    ----------
+    img : torch.Tensor
+        An image.
+    thresh : float | torch.Tensor
+        The threshold.
+
+    Returns
+    -------
+    torch.Tensor
+        Shrank image.
+    """
+    if isinstance(thresh, (int, float)):
+        thresh = torch.tensor(
+            thresh, dtype=__default_dtype(img), device=img.device
+        )
+    elif isinstance(thresh, torch.Tensor):
+        thresh = align_device_type(thresh, img)
+    else:
+        raise TypeError(
+            f'`thresh` must be a Tensor or number, but got {type(thresh)}'
+        )
+
+    sq_sum = filters.box_blur(img.square(), k, normalize=True)
+    beta = torch.div(thresh.square(), sq_sum, out=sq_sum)
+    beta = torch.sub(1, beta, out=beta).relu_()
+    res = beta.mul_(img)
     return res

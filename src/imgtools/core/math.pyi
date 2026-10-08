@@ -4,7 +4,8 @@ __all__ = [
     'filter2d',
     'deg_to_rad',
     'rad_to_deg',
-    'histogram',
+    'shrink_hard',
+    'shrink_soft',
 ]
 
 from typing import Literal
@@ -33,3 +34,18 @@ def filter2d(
 #
 def deg_to_rad(deg: torch.Tensor): ...
 def rad_to_deg(deg: torch.Tensor): ...
+
+#
+ShrinkType = Literal['hard', 'soft', 'sqrt']
+
+def shrink_hard(
+    img: torch.Tensor, thresh: float | torch.Tensor
+) -> torch.Tensor: ...
+def shrink_soft(
+    img: torch.Tensor, thresh: float | torch.Tensor
+) -> torch.Tensor: ...
+def shrink_neigh(
+    img: torch.Tensor,
+    thresh: float | torch.Tensor,
+    k: int = 3,
+) -> torch.Tensor: ...

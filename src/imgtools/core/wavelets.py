@@ -2,12 +2,13 @@ __all__ = [
     'dwt2',
     'dwt2_partial',
     'idwt2',
+    'scaling_coeffs_to_wavelet_coeffs',
 ]
 
 import torch
 from torch.nn.functional import conv2d, pad
 
-from ..utils.helpers import align_device_type, check_valid_image_ndim
+from imgtools.utils.helpers import align_device_type, check_valid_image_ndim
 
 
 def dwt2(

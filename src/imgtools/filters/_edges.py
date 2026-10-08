@@ -12,8 +12,8 @@ __all__ = [
 import torch
 from torch.nn.functional import pad
 
-from ..core.math import filter2d, rad_to_deg
-from ..utils.helpers import align_device_type
+from imgtools.core import math
+from imgtools.utils.helpers import align_device_type
 
 
 def gradient_magnitude(
@@ -150,7 +150,7 @@ def laplacian(
             (-1, -1, -1),
         ))
     kernel = align_device_type(kernel, img)
-    grad = filter2d(img, kernel, (1, 1, 1, 1), mode)
+    grad = math.filter2d(img, kernel, (1, 1, 1, 1), mode)
     if inflection_only:
         padded = torch.nn.functional.pad(grad, (1, 1, 1, 1))
         x_check = padded[..., 1:-1, :-2] * padded[..., 1:-1, 2:] < 0.0
@@ -204,17 +204,17 @@ def robinson(
     kernel_45 = align_device_type(kernel_45, img)
 
     img = pad(img, (1, 1, 1, 1), mode)
-    grad_y = filter2d(img, kernel_y, None)
-    grad_x = filter2d(img, kernel_y.T, None)
-    grad_45 = filter2d(img, kernel_45, None)
-    grad_135 = filter2d(img, kernel_45.flip(0), None)
+    grad_y = math.filter2d(img, kernel_y, None)
+    grad_x = math.filter2d(img, kernel_y.T, None)
+    grad_45 = math.filter2d(img, kernel_45, None)
+    grad_135 = math.filter2d(img, kernel_45.flip(0), None)
 
     mag = torch.stack((grad_y, grad_x, grad_45, grad_135))
     mag = mag.abs().amax(dim=0)
     if ret_angle:
         angle = torch.atan2(grad_y, grad_x)
         if angle_unit == 'deg':
-            angle = rad_to_deg(angle)
+            angle = math.rad_to_deg(angle)
         return mag, angle
     return mag
 
@@ -266,15 +266,15 @@ def kirsch(
     kernel_135 = kernel_y.flip(1)
 
     img = pad(img, (1, 1, 1, 1), mode)
-    grad_south = filter2d(img, kernel_y, None)
-    grad_north = filter2d(img, kernel_y2, None)
-    grad_east = filter2d(img, kernel_y.T, None)
-    grad_west = filter2d(img, kernel_y2.T, None)
+    grad_south = math.filter2d(img, kernel_y, None)
+    grad_north = math.filter2d(img, kernel_y2, None)
+    grad_east = math.filter2d(img, kernel_y.T, None)
+    grad_west = math.filter2d(img, kernel_y2.T, None)
 
-    grad_se = filter2d(img, kernel_45, None)
-    grad_sw = filter2d(img, kernel_135, None)
-    grad_ne = filter2d(img, kernel_45.flip(0), None)
-    grad_nw = filter2d(img, kernel_135.flip(0), None)
+    grad_se = math.filter2d(img, kernel_45, None)
+    grad_sw = math.filter2d(img, kernel_135, None)
+    grad_ne = math.filter2d(img, kernel_45.flip(0), None)
+    grad_nw = math.filter2d(img, kernel_135.flip(0), None)
 
     mag = torch.stack((
         grad_south,
@@ -290,7 +290,7 @@ def kirsch(
     if ret_angle:
         angle = torch.atan2(grad_south, grad_east)
         if angle_unit == 'deg':
-            angle = rad_to_deg(angle)
+            angle = math.rad_to_deg(angle)
         return mag, angle
     return mag
 
@@ -333,7 +333,7 @@ def difference(
     if ret_angle:
         angle = torch.atan2(dy, dx)
         if angle_unit == 'deg':
-            angle = rad_to_deg(angle)
+            angle = math.rad_to_deg(angle)
         return mag, angle
     return mag
 
@@ -381,14 +381,14 @@ def prewitt(
     # Note: Filtering twice with 2 directional kernel is faster than
     # filtering by a kernel that stacked 2 kernels
     img = pad(img, (1, 1, 1, 1), mode)
-    grad_y = filter2d(img, kernel_y, None)
-    grad_x = filter2d(img, kernel_y.T, None)
+    grad_y = math.filter2d(img, kernel_y, None)
+    grad_x = math.filter2d(img, kernel_y.T, None)
 
     mag = gradient_magnitude(grad_y, grad_x, magnitude=magnitude)
     if ret_angle:
         angle = torch.atan2(grad_y, grad_x)
         if angle_unit == 'deg':
-            angle = rad_to_deg(angle)
+            angle = math.rad_to_deg(angle)
         return mag, angle
     return mag
 
@@ -436,14 +436,14 @@ def sobel(
     # Note: Filtering twice with 2 directional kernel is faster than
     # filtering by a kernel that stacked 2 kernels
     img = pad(img, (1, 1, 1, 1), mode)
-    grad_y = filter2d(img, kernel_y, None)
-    grad_x = filter2d(img, kernel_y.T, None)
+    grad_y = math.filter2d(img, kernel_y, None)
+    grad_x = math.filter2d(img, kernel_y.T, None)
 
     mag = gradient_magnitude(grad_y, grad_x, magnitude=magnitude)
     if ret_angle:
         angle = torch.atan2(grad_y, grad_x)
         if angle_unit == 'deg':
-            angle = rad_to_deg(angle)
+            angle = math.rad_to_deg(angle)
         return mag, angle
     return mag
 
@@ -491,13 +491,13 @@ def scharr(
     # Note: Filtering twice with 2 directional kernel is faster than
     # filtering by a kernel that stacked 2 kernels
     img = pad(img, (1, 1, 1, 1), mode)
-    grad_y = filter2d(img, kernel_y, None)
-    grad_x = filter2d(img, kernel_y.T, None)
+    grad_y = math.filter2d(img, kernel_y, None)
+    grad_x = math.filter2d(img, kernel_y.T, None)
 
     mag = gradient_magnitude(grad_y, grad_x, magnitude=magnitude)
     if ret_angle:
         angle = torch.atan2(grad_y, grad_x)
         if angle_unit == 'deg':
-            angle = rad_to_deg(angle)
+            angle = math.rad_to_deg(angle)
         return mag, angle
     return mag

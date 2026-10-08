@@ -15,9 +15,12 @@ __all__ = [
     'filter2d',
     'matrix_transform',
     'rad_to_deg',
+    'shrink_hard',
+    'shrink_soft',
     'dwt2',
     'dwt2_partial',
     'idwt2',
+    'scaling_coeffs_to_wavelet_coeffs',
 ]
 
 from ._pywt_wrapping import (
@@ -34,9 +37,12 @@ from .math import (
     filter2d,
     matrix_transform,
     rad_to_deg,
+    shrink_hard,
+    shrink_soft,
 )
 from .wavelets import (
     dwt2,
     dwt2_partial,
     idwt2,
+    scaling_coeffs_to_wavelet_coeffs,
 )

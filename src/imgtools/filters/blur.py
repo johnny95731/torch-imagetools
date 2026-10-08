@@ -10,8 +10,8 @@ __all__ = [
 import torch
 from torch.nn.functional import avg_pool2d, max_pool2d, pad
 
-from ..core.math import _check_ksize, calc_padding, filter2d
-from ..utils.helpers import align_device_type, check_valid_image_ndim
+from imgtools.core import math
+from imgtools.utils.helpers import align_device_type, check_valid_image_ndim
 
 
 def box_blur(
@@ -43,9 +43,9 @@ def box_blur(
         Blurred image with the same shape as input.
     """
     check_valid_image_ndim(img, 3)
-    _ksize = _check_ksize(ksize, odd=True)
+    _ksize = math._check_ksize(ksize, odd=True)
     if mode != 'constant':
-        padding = calc_padding(_ksize)
+        padding = math.calc_padding(_ksize)
         img = pad(img, padding, mode)
         pool_pad = 0
     else:
@@ -85,7 +85,7 @@ def get_gaussian_kernel(
     torch.Tensor
         2D Gaussian kernel with given ksize.
     """
-    _ksize = _check_ksize(ksize, positive=False)
+    _ksize = math._check_ksize(ksize, positive=False)
     if isinstance(sigma, (int, float)):
         _sigma = (sigma, sigma)
     elif isinstance(sigma, (tuple, list)):
@@ -148,7 +148,7 @@ def gaussian_blur(
     check_valid_image_ndim(img, 3)
     kernel = get_gaussian_kernel(ksize, sigma, True)
     kernel = align_device_type(kernel, img)
-    bluured = filter2d(img, kernel, mode=mode)
+    bluured = math.filter2d(img, kernel, mode=mode)
     return bluured
 
 
@@ -191,10 +191,10 @@ def guided_filter(
     check_valid_image_ndim(img, 3)
     if not torch.is_floating_point(img):
         img = img.float()
-    _ksize = _check_ksize(ksize, odd=True)
+    _ksize = math._check_ksize(ksize, odd=True)
     # padding
     if mode != 'constant':
-        padding = calc_padding(_ksize)
+        padding = math.calc_padding(_ksize)
         pool_pad = 0
         _img = pad(img, padding, mode)
     else:
@@ -298,9 +298,9 @@ def max_filter(
     if is_not_batch:
         img = img.unsqueeze(0)
 
-    _ksize = _check_ksize(ksize, odd=True)
+    _ksize = math._check_ksize(ksize, odd=True)
     if mode != 'constant':
-        padding = calc_padding(_ksize)
+        padding = math.calc_padding(_ksize)
         img = pad(img, padding, mode)
         pool_pad = 0
     else:

@@ -24,6 +24,7 @@ __all__ = [
     'guided_filter',
     'max_filter',
     'min_filter',
+    'fast_bilateral',
     'get_butterworth_highpass',
     'get_butterworth_lowpass',
     'get_freq_laplacian',
@@ -40,6 +41,9 @@ from ._edges import (
     robinson,
     scharr,
     sobel,
+)
+from ._fast_bilateral import (
+    fast_bilateral,
 )
 from .blur import (
     box_blur,
