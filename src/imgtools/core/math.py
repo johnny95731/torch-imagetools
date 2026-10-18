@@ -98,7 +98,7 @@ def calc_padding(ksize: tuple[int, int]) -> tuple[int, int, int, int]:
     Returns
     -------
     tuple[int, int, int, int]
-        `(padding_left, padding_right, padding_top, padding_bottom)`.
+        `(padding_top, padding_bottom, padding_left, padding_right)`.
     """
     if (
         ksize[0] <= 0
@@ -109,7 +109,7 @@ def calc_padding(ksize: tuple[int, int]) -> tuple[int, int, int, int]:
         raise ValueError('ksize must be postive integers.')
     pad_y = (ksize[0] - 1) / 2
     pad_x = (ksize[1] - 1) / 2
-    padding = (floor(pad_x), ceil(pad_x), floor(pad_y), ceil(pad_y))
+    padding = (floor(pad_y), ceil(pad_y), floor(pad_x), ceil(pad_x))
     return padding
 
 
@@ -126,12 +126,12 @@ def filter2d(
     img : torch.Tensor
         Image, a tensor with shape `(*, C, H, W)`.
     kernel : torch.Tensor
-        A convolution kernel with shape `(k_x,)`, `(k_y, k_x)`,
+        A convolution kernel with shape `(k_y==k_x,)`, `(k_y, k_x)`,
         `(C * k, k_y, k_x)`, or `(B, C * k, k_y, k_x)`, where k is a positive
         integer.
     padding : int | list[int] | 'same' | None, default='same'
         The padding size. `"same"`: computes from `ksize`.
-        `list[int]`: `(left, right, top, bottom)`. `None`: no padding.
+        `list[int]`: `(top, bottom, left, right)`. `None`: no padding.
     mode : {'constant', 'reflect', 'replicate', 'circular'}, default='reflect'
         Padding mode. Same as the argument `mode` in `torch.nn.functional.pad`.
 
@@ -172,7 +172,8 @@ def filter2d(
     ):
         res = F.conv2d(img, weight=kernel, padding=padding[::2], groups=num_ch)
     else:
-        img = F.pad(img, padding, mode)
+        padding = [*padding[2:4], *padding[:2]]
+        img = F.pad(img, pad=padding, mode=mode)
         res = F.conv2d(img, weight=kernel, groups=num_ch)
     if is_single_image:
         res = res.squeeze_(0)
