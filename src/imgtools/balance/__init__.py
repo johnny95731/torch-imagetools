@@ -7,23 +7,26 @@
 """
 
 __all__ = [
+    'balance_in_lms',
+    'balance_in_rgb',
     'cheng_pca_balance',
+    'general_gray_world',
     'get_von_kries_transform_matrix',
-    'gray_edge_balance',
-    'gray_world_balance',
+    'gray_edge',
     'simplest_color_balance',
     'von_kries_transform',
     'white_patch_balance',
     'hernandez_andre_approximation',
     'mccamy_approximation',
-    'estimate_illuminant_cheng',
 ]
 
 from ._balance import (
+    balance_in_lms,
+    balance_in_rgb,
     cheng_pca_balance,
+    general_gray_world,
     get_von_kries_transform_matrix,
-    gray_edge_balance,
-    gray_world_balance,
+    gray_edge,
     simplest_color_balance,
     von_kries_transform,
     white_patch_balance,
@@ -31,7 +34,4 @@ from ._balance import (
 from ._cct import (
     hernandez_andre_approximation,
     mccamy_approximation,
-)
-from .est_illuminant import (
-    estimate_illuminant_cheng,
 )

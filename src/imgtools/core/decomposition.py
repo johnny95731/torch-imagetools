@@ -17,23 +17,19 @@ def pca(img: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
 
     Returns
     -------
-    L : torch.Tensor
+    eign_vals : torch.Tensor
         Eigenvalues in ascending order.
-    Vt : torch.Tensor
-        Corresponding eigenvectors.
+    eign_vecs : torch.Tensor
+        Corresponding eigenvectors. The eigen vectors are row vector.
+        Uses `eign_vecs[..., index]` to get a single vector.
     """
     check_valid_image_ndim(img)
-    is_float16 = img.dtype == torch.float16
-    if is_float16 or not torch.is_floating_point(img):
-        img = img.float()
     flatted = img.flatten(-2)
     # Covariance
     mean = flatted.mean(dim=-1, keepdim=True)
     cov = (flatted @ flatted.movedim(-1, -2)) / (flatted.size(-1) - 1)
     cov -= mean * mean.movedim(-1, -2)
 
-    L, Vt = torch.linalg.eigh(cov)  # noqa: N806
-    if is_float16:
-        L = L.type(torch.float16)  # noqa: N806
-        Vt = Vt.type(torch.float16)  # noqa: N806
-    return L, Vt
+    eign_vals, eign_vecs = torch.linalg.eigh(cov)  # noqa: N806
+    torch.split(eign_vecs, 1, dim=-1)
+    return eign_vals, eign_vecs

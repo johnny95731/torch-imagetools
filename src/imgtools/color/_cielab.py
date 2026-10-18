@@ -7,7 +7,7 @@ __all__ = [
 
 import torch
 
-from ..utils.helpers import align_device_type, _to_channel_coeff
+from ..utils.helpers import align_device_type, _brocast_ch_coeff
 from ._ciexyz import (
     get_rgb_to_xyz_matrix,
     rgb_to_xyz,
@@ -85,7 +85,7 @@ def xyz_to_lab(
     matrix = get_rgb_to_xyz_matrix(rgb_spec, white, obs)
     max_ = matrix.sum(dim=1)
     max_ = align_device_type(max_, xyz)
-    max_ = _to_channel_coeff(max_, 3)
+    max_ = _brocast_ch_coeff(max_, 3)
 
     normalized = xyz.div(max_)
     temp = _lab_helper(normalized)
@@ -138,7 +138,7 @@ def lab_to_xyz(
     matrix = get_rgb_to_xyz_matrix(rgb_spec, white, obs)
     max_ = matrix.sum(dim=1)
     max_ = align_device_type(max_, lab)
-    max_ = _to_channel_coeff(max_, 3)
+    max_ = _brocast_ch_coeff(max_, 3)
 
     l = l.add(0.16).mul(1 / 1.16)
     temp_xyz = torch.stack(

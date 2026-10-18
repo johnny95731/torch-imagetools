@@ -2,7 +2,7 @@
 
 __all__ = [
     'Tensorlike',
-    '_to_channel_coeff',
+    '_brocast_ch_coeff',
     'align_device_type',
     'arrayize',
     'tensorize',
@@ -10,7 +10,7 @@ __all__ = [
 
 from .helpers import (
     Tensorlike,
-    _to_channel_coeff,
+    _brocast_ch_coeff,
     align_device_type,
     arrayize,
     tensorize,

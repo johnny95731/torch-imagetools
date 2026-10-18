@@ -15,7 +15,7 @@ from imgtools.filters.rfft import get_gaussian_lowpass
 from imgtools.statistics.basic import histogram, mean, mean_std, moving_mean
 from imgtools.utils.helpers import (
     __default_dtype,
-    _to_channel_coeff,
+    _brocast_ch_coeff,
     check_valid_image_ndim,
 )
 
@@ -56,7 +56,7 @@ def auto_gamma_correction(
     check_valid_image_ndim(img)
     dtype = __default_dtype(img)
     num_ch = img.size(-3)
-    target = _to_channel_coeff(target, num_ch, dtype=dtype, device=img.device)
+    target = _brocast_ch_coeff(target, num_ch, dtype=dtype, device=img.device)
     m = mean(img, weight=weight)
     gamma = target.log_() / m.log()
     res = img.pow(gamma)
@@ -99,8 +99,8 @@ def local_gamma_correction(
     device = rgb.device
     num_ch = rgb.size(-3)
 
-    gain = _to_channel_coeff(gain, 1, dtype, device)
-    basic_gamma = _to_channel_coeff(basic_gamma, 1, dtype, device)
+    gain = _brocast_ch_coeff(gain, 1, dtype, device)
+    basic_gamma = _brocast_ch_coeff(basic_gamma, 1, dtype, device)
     if num_ch == 3:
         gray = rgb.mean(-3, keepdim=True)
     elif num_ch == 1:
@@ -212,12 +212,12 @@ def lide(
     else:
         raise ValueError(f'`rgb` must be 1 or 3 channel: {num_ch}')
     if std_min is not None:
-        std_min = _to_channel_coeff(std_min, 1, dtype, device)
+        std_min = _brocast_ch_coeff(std_min, 1, dtype, device)
         assert std_min.ndim <= rgb.ndim
     else:
         std_min = rgb.new_zeros((1, 1, 1), dtype=dtype)
     if std_max is not None:
-        std_max = _to_channel_coeff(std_max, 1, dtype, device)
+        std_max = _brocast_ch_coeff(std_max, 1, dtype, device)
         assert std_max.ndim <= rgb.ndim
     #
     mean, std = mean_std(gray)

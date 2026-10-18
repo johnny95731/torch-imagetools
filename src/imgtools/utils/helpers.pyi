@@ -22,7 +22,7 @@ def align_device_type(
 ) -> torch.Tensor: ...
 
 #
-def _to_channel_coeff(
+def _brocast_ch_coeff(
     coeff: int | float | torch.Tensor,
     num_ch: int,
     dtype: torch.dtype | None = None,

@@ -16,7 +16,7 @@ from torch.nn import functional as F
 from imgtools import filters
 from imgtools.utils.helpers import (
     __default_dtype,
-    _to_channel_coeff,
+    _brocast_ch_coeff,
     align_device_type,
     check_valid_image_ndim,
 )
@@ -224,10 +224,10 @@ def rescale_range(
     dtype = __default_dtype(img)
     device = img.device
     num_ch = img.size(-3)
-    src_mini = _to_channel_coeff(src_mini, num_ch, dtype=dtype, device=device)
-    src_maxi = _to_channel_coeff(src_maxi, num_ch, dtype=dtype, device=device)
-    tar_mini = _to_channel_coeff(tar_mini, num_ch, dtype=dtype, device=device)
-    tar_maxi = _to_channel_coeff(tar_maxi, num_ch, dtype=dtype, device=device)
+    src_mini = _brocast_ch_coeff(src_mini, num_ch, dtype=dtype, device=device)
+    src_maxi = _brocast_ch_coeff(src_maxi, num_ch, dtype=dtype, device=device)
+    tar_mini = _brocast_ch_coeff(tar_mini, num_ch, dtype=dtype, device=device)
+    tar_maxi = _brocast_ch_coeff(tar_maxi, num_ch, dtype=dtype, device=device)
 
     k = (tar_maxi - tar_mini).div_(src_maxi - src_mini)
     b = tar_mini - src_mini * k
