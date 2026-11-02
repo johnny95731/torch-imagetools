@@ -59,8 +59,9 @@ def balance_in_lms(
 ) -> torch.Tensor: ...
 def simplest_color_balance(
     img: torch.Tensor,
-    dark_percent: float = 0.0,
-    light_percent: float = 0.0,
+    dark_percent: float = 0.1,
+    light_percent: float = 0.1,
+    bins: int = 256,
 ) -> torch.Tensor: ...
 
 #
@@ -87,7 +88,9 @@ def white_patch_balance(
     rgb: torch.Tensor,
     q: int | float | torch.Tensor = 1.0,
     sigma: float = 0.0,
+    bins: int = 256,
     est_only: bool = False,
+    is_linear: bool = False,
 ) -> torch.Tensor: ...
 
 #

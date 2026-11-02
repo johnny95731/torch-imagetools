@@ -29,7 +29,12 @@ from imgtools.color import (
 )
 from imgtools.core.decomposition import pca
 from imgtools.core.math import matrix_transform
-from imgtools.utils.helpers import align_device_type, check_valid_image_ndim
+from imgtools.statistics import histogram
+from imgtools.utils.helpers import (
+    __default_dtype,
+    align_device_type,
+    check_valid_image_ndim,
+)
 
 
 # Chromatic adaptation functions
@@ -264,8 +269,9 @@ def balance_in_lms(
 
 def simplest_color_balance(
     img: torch.Tensor,
-    dark_percent: float = 0.0,
-    light_percent: float = 0.0,
+    dark_percent: float = 0.1,
+    light_percent: float = 0.1,
+    bins: int = 256,
 ):
     """Clip top-k1 and bottom-k2 percentage values and normalize to `[0, 1]`.
     The algorithm is proposed by Limare et al [1].
@@ -276,10 +282,12 @@ def simplest_color_balance(
     ----------
     img : torch.Tensor
         An image with shape `(*, C, H, W)`.
-    dark_percent : float, default=0.0
+    dark_percent : float, default=0.1
         The percentage value for clipping the lowest `dark_percent`% values.
-    light_percent : float, default=0.0
+    light_percent : float, default=0.1
         The percentage value for clipping the highest `light_percent`% values.
+    bins : int, default=256
+        The number of groups in data range. An argument for histogram.
 
     Returns
     -------
@@ -290,16 +298,20 @@ def simplest_color_balance(
     ----------
     [1] Nicolas Limare, Jose-Luis Lisani, Jean-Michel Morel, Ana Belén Petro, and Catalina Sbert, Simplest Color Balance, Image Processing On Line, 1 (2011), pp. 297-315. https://doi.org/10.5201/ipol.2011.llmps-scb
     """
-    flatted = img.flatten(-2)
-    num_pixel = flatted.shape[-1]
-    thresh_dark = int(dark_percent * num_pixel)
-    thresh_light = num_pixel - 1 - int(light_percent * num_pixel)
+    assert isinstance(bins, int) and bins >= 2
+    dtype = __default_dtype(img)
+    hist, img_idx = histogram(img, bins=bins, ret_index=True)
+    cdf = hist.cumsum(-1)  # shape: [..., bins]
+    cdf = cdf / cdf[..., -1:]
+    # Index of percentile
+    maxi_idx = (cdf < (1 - light_percent)).count_nonzero(-1).clip_(0, bins - 1)
+    mini_idx = (cdf < dark_percent).count_nonzero(-1).clip_(0, bins - 1)
     #
-    sorted = flatted.sort().values
-    mini = sorted[..., thresh_dark].unsqueeze_(-1).unsqueeze_(-1)
-    maxi = sorted[..., thresh_light].unsqueeze_(-1).unsqueeze_(-1)
-    balanced = (img - mini) / (maxi - mini)
-    balanced = balanced.clip(0.0, 1.0)
+    x = torch.linspace(0, 1, bins, dtype=dtype, device=img.device)
+    mini = torch.take(x, index=mini_idx).unsqueeze_(-1)
+    maxi = torch.take(x, index=maxi_idx).unsqueeze_(-1)
+    table = ((x - mini) / (maxi - mini)).clip(0.0, 1.0).unsqueeze_(-1)
+    balanced = torch.take(table, img_idx)
     return balanced
 
 
@@ -473,6 +485,7 @@ def white_patch_balance(
     rgb: torch.Tensor,
     q: int | float | torch.Tensor = 1.0,
     sigma: float = 0.0,
+    bins: int = 256,
     est_only: bool = False,
     is_linear: bool = False,
 ) -> torch.Tensor:
@@ -496,6 +509,8 @@ def white_patch_balance(
         - Tensor with shape `(3,)`: the quantiles of channels.
     sigma : int | float, default=0.0
         The blurrness parameter.
+    bins : int, default=256
+        The number of groups in data range. An argument for histogram.
     est_only : bool, default=False
         Return the estimated illuminant color instead of returning the
         balanced image.
@@ -525,38 +540,31 @@ def white_patch_balance(
     >>> balanced2 = rgb * (illum.mean() / illum)
     """
     assert isinstance(sigma, (int, float)) and sigma >= 0
+    assert isinstance(bins, int) and bins >= 2
+    dtype = __default_dtype(rgb)
     is_not_batch = check_valid_image_ndim(rgb)
     if is_not_batch:
         rgb = rgb.unsqueeze(0)
 
     lrgb = rgb if is_linear else linearize_adobe_rgb(rgb)
-    _data = (  # General Gray world: blurrness + p-norm
+    _lrgb = (  # General Gray world: blurrness + p-norm
         lrgb if abs(sigma) < 1e-7 else filters.gaussian_blur(lrgb, 0, sigma)
     )
 
-    flatten = torch.flatten(_data, -2)
-    flatten = flatten.sort()[0]
+    hist = histogram(_lrgb, bins=bins)
+    cdf = hist.cumsum(-1)  # shape: [..., bins]
+    cdf = cdf / cdf[..., -1:]
 
     shape = rgb.shape[:-2]
-    length = flatten.size(-1) - 1
-    if isinstance(q, float):  # Two if-else for `torch.jit.script``
-        q = torch.full(
-            shape, int(round(q * length)), dtype=torch.int64, device=rgb.device
-        )
-    elif isinstance(q, int):
-        q = torch.full(
-            shape, int(round(q * length)), dtype=torch.int64, device=rgb.device
-        )
+    if isinstance(q, (float, int)):
+        q = torch.full(shape, q, device=rgb.device)
     else:
-        q = (
-            (q * length)
-            .round_()
-            .to(rgb.device, dtype=torch.int64)
-            .broadcast_to(shape)
-        )
-    q = q.clip(0, length).unsqueeze_(-1)
+        q = q.to(rgb.device).broadcast_to(shape)
+    q = q.clip(0, 1).unsqueeze_(-1)
 
-    illum = flatten.gather(-1, q).unsqueeze_(-1)
+    x = torch.linspace(0, 1, bins, dtype=dtype, device=rgb.device)
+    index = (cdf < q).count_nonzero(-1).unsqueeze_(-1).unsqueeze_(-1)
+    illum = torch.take(x, index=index)
     if est_only:
         if is_not_batch:
             illum = illum.squeeze_(0)
