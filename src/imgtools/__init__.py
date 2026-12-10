@@ -2,8 +2,7 @@ import importlib as _importlib
 
 __version__ = '0.1.0'
 
-# Lazy loading sub-modules with __getattr__
-_submodules = [
+__all__ = [
     'balance',
     'color',
     'core',
@@ -13,7 +12,6 @@ _submodules = [
     'statistics',
     'utils',
 ]
-__all__ = _submodules
 
 
 def __dir__():
@@ -21,7 +19,7 @@ def __dir__():
 
 
 def __getattr__(name: str):
-    if name in _submodules:
+    if name in __all__:
         return _importlib.import_module(f'imgtools.{name}')
     else:
         try:
