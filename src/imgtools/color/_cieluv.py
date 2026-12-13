@@ -7,13 +7,13 @@ __all__ = [
 
 import torch
 
-from ..utils.helpers import align_device_type
-from ._cielab import _6_29_POW3
-from ._ciexyz import (
+from imgtools.color._cielab import _6_29_POW3
+from imgtools.color._ciexyz import (
     get_rgb_to_xyz_matrix,
     rgb_to_xyz,
     xyz_to_rgb,
 )
+from imgtools.utils.helpers import align_device_type
 
 _SCALING_LUV = 0.01 / (((6 / 29) / 2) ** 3)
 """(29 / 3)**3 / 100"""

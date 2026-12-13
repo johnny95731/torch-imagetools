@@ -5,7 +5,7 @@ __all__ = [
 
 import torch
 
-from ._hsv import hsv_helper
+from imgtools.color._hsv import hsv_helper
 
 
 def rgb_to_hsl(rgb: torch.Tensor) -> torch.Tensor:

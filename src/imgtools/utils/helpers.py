@@ -10,7 +10,6 @@ import numpy as np
 import torch
 from torch.types import Number
 
-
 Tensorlike = torch.Tensor | np.ndarray | list[Number] | Number
 
 

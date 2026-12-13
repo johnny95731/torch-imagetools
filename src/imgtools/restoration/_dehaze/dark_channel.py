@@ -4,8 +4,8 @@ __all__ = [
 
 import torch
 
-from ...filters.blur import guided_filter, min_filter
-from ...utils.helpers import check_valid_image_ndim
+from imgtools.filters.blur import guided_filter, min_filter
+from imgtools.utils.helpers import check_valid_image_ndim
 
 
 def calc_dark_channel(rgb: torch.Tensor, patch_size: int = 3):

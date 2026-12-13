@@ -3,9 +3,9 @@ __all__ = ['bilateral_hdr']
 import torch
 from torch.nn.functional import interpolate
 
-from ...color._yuv import rgb_to_yuv, yuv_to_rgb
-from ...filters.rfft import get_gaussian_lowpass
-from ...utils.helpers import __default_dtype, check_valid_image_ndim
+from imgtools.color._yuv import rgb_to_yuv, yuv_to_rgb
+from imgtools.filters.rfft import get_gaussian_lowpass
+from imgtools.utils.helpers import __default_dtype, check_valid_image_ndim
 
 
 # Note that the stopping functions are normalize to the range [c, 1]

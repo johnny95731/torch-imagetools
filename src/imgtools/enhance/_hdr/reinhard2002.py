@@ -2,9 +2,9 @@ __all__ = ['reinhard2002']
 
 import torch
 
-from ...color._grayscale import rgb_to_gray
-from ...filters.rfft import get_gaussian_lowpass
-from ...utils.helpers import __default_dtype, check_valid_image_ndim
+from imgtools.color._grayscale import rgb_to_gray
+from imgtools.filters.rfft import get_gaussian_lowpass
+from imgtools.utils.helpers import __default_dtype, check_valid_image_ndim
 
 
 def scale_luminance(

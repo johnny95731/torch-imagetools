@@ -16,9 +16,9 @@ from math import log1p
 
 import torch
 
-from ..core.math import filter2d
-from ..filters.blur import get_gaussian_kernel
-from ..utils.helpers import (
+from imgtools.core.math import filter2d
+from imgtools.filters.blur import get_gaussian_kernel
+from imgtools.utils.helpers import (
     _brocast_ch_coeff,
     align_device_type,
     check_valid_image_ndim,

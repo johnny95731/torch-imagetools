@@ -3,9 +3,9 @@ __all__ = [
 ]
 import torch
 
-from ...color._grayscale import rgb_to_gray
-from ...color._hsv import rgb_to_hsv
-from ...filters.blur import guided_filter, min_filter
+from imgtools.color._grayscale import rgb_to_gray
+from imgtools.color._hsv import rgb_to_hsv
+from imgtools.filters.blur import guided_filter, min_filter
 
 
 def calc_depth_map(

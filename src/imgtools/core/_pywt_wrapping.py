@@ -40,7 +40,7 @@ from pywt import (
 )
 from pywt import wavelist
 
-from .wavelets import dwt2, dwt2_partial, idwt2
+from imgtools.core.wavelets import dwt2, dwt2_partial, idwt2
 
 
 def get_families(short: bool = False) -> list[str]:

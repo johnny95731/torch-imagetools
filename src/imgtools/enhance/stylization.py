@@ -4,12 +4,12 @@ __all__ = [
 
 import torch
 
-from ..color._ciexyz import get_rgb_to_xyz_matrix
-from ..color._lms import get_xyz_to_lms_matrix
-from ..color._rgb import gammaize_rgb, linearize_rgb
-from ..core.math import matrix_transform
-from ..utils.helpers import align_device_type
-from .equalization import match_mean_std
+from imgtools.color._ciexyz import get_rgb_to_xyz_matrix
+from imgtools.color._lms import get_xyz_to_lms_matrix
+from imgtools.color._rgb import gammaize_rgb, linearize_rgb
+from imgtools.core.math import matrix_transform
+from imgtools.enhance.equalization import match_mean_std
+from imgtools.utils.helpers import align_device_type
 
 _MAT_FROM_LMS = torch.tensor(
     (

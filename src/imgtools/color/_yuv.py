@@ -7,8 +7,8 @@ from typing import Literal
 
 import torch
 
-from ..core.math import matrix_transform
-from ..utils.helpers import __default_dtype
+from imgtools.core.math import matrix_transform
+from imgtools.utils.helpers import __default_dtype
 
 
 def rgb_to_yuv(

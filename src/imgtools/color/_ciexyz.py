@@ -14,9 +14,9 @@ __all__ = [
 import numpy as np
 import torch
 
-from ..core.math import matrix_transform
-from ..utils.helpers import _brocast_ch_coeff, align_device_type
-from ._rgb import gammaize_rgb, linearize_rgb
+from imgtools.core.math import matrix_transform
+from imgtools.utils.helpers import _brocast_ch_coeff, align_device_type
+from imgtools.color._rgb import gammaize_rgb, linearize_rgb
 
 
 def get_white_point_names() -> tuple[str, ...]:

@@ -7,8 +7,8 @@ __all__ = [
 
 import torch
 
-from ..utils.helpers import align_device_type, _brocast_ch_coeff
-from ._ciexyz import (
+from imgtools.utils.helpers import align_device_type, _brocast_ch_coeff
+from imgtools.color._ciexyz import (
     get_rgb_to_xyz_matrix,
     rgb_to_xyz,
     xyz_to_rgb,

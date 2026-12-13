@@ -4,7 +4,8 @@ __all__ = [
 
 
 import torch
-from ..utils.helpers import check_valid_image_ndim
+
+from imgtools.utils.helpers import check_valid_image_ndim
 
 
 def pca(img: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:

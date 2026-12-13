@@ -7,10 +7,10 @@ __all__ = [
 
 import torch
 
-from ..balance._balance import simplest_color_balance
-from ..color._grayscale import rgb_to_gray
-from ..filters.rfft import get_butterworth_lowpass, get_gaussian_lowpass
-from ..utils.helpers import __default_dtype
+from imgtools.balance._balance import simplest_color_balance
+from imgtools.color._grayscale import rgb_to_gray
+from imgtools.filters.rfft import get_butterworth_lowpass, get_gaussian_lowpass
+from imgtools.utils.helpers import __default_dtype
 
 
 def retinex(

@@ -2,9 +2,9 @@ from typing import Literal
 
 import torch
 
-from ..color._ciexyz import StandardIlluminants
-from ..color._lms import CATMethod
-from ..color._rgb import RGBSpec
+from imgtools.color._ciexyz import StandardIlluminants
+from imgtools.color._lms import CATMethod
+from imgtools.color._rgb import RGBSpec
 
 def transfer_reinhard(
     src: torch.Tensor,
